@@ -21,9 +21,6 @@ Repository: `github.com/joaopedroforte/brand-new-world`, default branch `main`.
 ## Project rules
 
 - Everything in the repository (code, comments, commits, PRs, releases, README) is in English.
-- All git and GitHub activity uses the owner's account (`joaopedroforte`). No `Co-Authored-By`
-  lines or "Generated with" footers. The README states that the code was written with LLM
-  assistance; keep that section.
 - README: describe features vaguely, without exposing numeric values, and without emojis.
 - Code: readable, short comments, no emojis, tabs for indentation.
 - No external libraries or dependencies. Fabric does not need Fabric API; Mod Menu is optional
