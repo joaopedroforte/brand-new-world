@@ -1,0 +1,48 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/joaopedroforte/brand-new-world/issues"
+
+[[mods]]
+modId = "brand_new_world"
+version = "${version}"
+displayName = "Brand New World"
+authors = "joaopedroforte"
+displayURL = "https://github.com/joaopedroforte/brand-new-world"
+description = '''
+An ocean world of independent islands below, and floating islands of vanilla terrain in the sky above.
+'''
+
+[[mixins]]
+config = "brand_new_world.mixins.json"
+
+[[dependencies.brand_new_world]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.3,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.brand_new_world]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},26.4)"
+ordering = "NONE"
+side = "BOTH"
+
+# Brand New World already contains both mods.
+[[dependencies.brand_new_world]]
+modId = "legacy_islands"
+type = "incompatible"
+reason = "Brand New World already includes Legacy Islands. Remove Legacy Islands."
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.brand_new_world]]
+modId = "sky_archipelago"
+type = "incompatible"
+reason = "Brand New World already includes Sky Archipelago. Remove Sky Archipelago."
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
