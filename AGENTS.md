@@ -132,7 +132,6 @@ Checks used for 1.0.0:
 - Sky island quality, with defaults and extreme sky settings: ground unchanged outside and below
   the sky islands, island tops within range, clearance kept, no caves, biomes on islands always
   from the island world (no ground biome at the edges), point and volume sampling agree.
-
 - Performance: a benchmark that runs the generation work of real chunks through the hooks
   (biomes at every quart, final density over the chunk, surface level per column) and JFR
   profiles (`jdk.ExecutionSample`), in one thread and in eight.
