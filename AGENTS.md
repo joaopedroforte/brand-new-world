@@ -15,7 +15,7 @@ each switch alone equals the matching mod alone); keep it that way unless the ow
 change in generation. The detailed design notes of each generator live in the CLAUDE.md of the
 original repositories; the code here is the same code under new packages.
 
-Current version: 1.0.0 for Minecraft 26.3, on Fabric and NeoForge.
+Current version: 1.0.1 for Minecraft 26.3, on Fabric and NeoForge.
 Repository: `github.com/joaopedroforte/brand-new-world`, default branch `main`.
 
 ## Project rules
@@ -50,6 +50,7 @@ common/src/main/java/com/brandnewworld/
   WorldSetup.java               decides per dimension which islands to install, loads world settings
   WorldRandomState.java         interface added to RandomState (compiler, sky layout)
   WorldCompiler.java            interface added to DensityFunctionCompiler (sky rule, sea rule)
+  SpotCache.java                per thread memo of the last column lookups (pure, results unchanged)
   config/WorldSettings.java     all options, JSON read/write, clamping
   config/BrandNewWorldConfig.java  global config file holder
   client/ConfigScreen.java      settings screen (sections declared in SECTIONS)
@@ -60,10 +61,11 @@ common/src/main/java/com/brandnewworld/
   mixin/ChunkMapMixin           wraps RandomState.create in the ChunkMap constructor, calls WorldSetup
   mixin/DensityFunctionCompilerMixin  sky rule at getSampler HEAD, sea rule at optimizeAndCompile HEAD
   mixin/RandomStateMixin        compiler access and sky layout storage
-  mixin/NoiseBasedChunkGeneratorMixin  keeps carvers out of sky islands (applyCarvingMask filter)
-  mixin/client/WorldCreationUiStateMixin  "Customize" button for noise based world types
+  mixin/NoiseBasedChunkGeneratorMixin  keeps carvers out of sky islands (applyCarvingMask filter, require 0)
+  mixin/PlayerSpawnFinderMixin  rejects spawn columns whose top is a sky island (require 0)
+  mixin/client/WorldCreationUiStateMixin  "Customize" button for noise based world types (require 0)
 common/src/main/resources/
-  brand_new_world.mixins.json, assets/brand_new_world/lang/en_us.json
+  brand_new_world.mixins.json, assets/brand_new_world/lang/en_us.json and pt_br.json
   data/legacy_islands/worldgen/noise_settings/overworld.json   kept for worlds of the former Legacy Islands world type
 fabric/     entry point, built-in pack (ModPackSource + PackRepositoryMixin), Mod Menu integration
 neoforge/   entry point, config screen registration, META-INF/neoforge.mods.toml
@@ -97,6 +99,20 @@ Sky Archipelago at 3), `skyIslandSize` scales radii and underside caps, `skyMinH
 `skyMaxHeight` the top target range (islands lifted more than 11 blocks above the maximum are left
 out), `skyGroundClearance` the free space above the ground.
 
+Performance notes (1.0.1): in 26.3 Minecraft calls `getSampler` on every request (per chunk, and
+per column in some places) and samples biome parameters point by point at every quart, so the same
+column is looked up hundreds of times. `IslandLayout.spotAt` and `SkyLayout.spotAt`/`spotNear`
+(biome margin) go through `SpotCache`; that removed most of the overhead (both kinds of islands:
+about +10 to 15 percent per chunk over vanilla in a single thread, down from +60 to 100 percent).
+What is left is mostly vanilla noise sampled for the island terrain. Hashing the replacement
+functions in the compiler map and the equality checks of the sky rule cost under 1 percent.
+Optional hooks use `require = 0`, so a mod that replaces those methods disables that hook instead
+of crashing the game; the core hooks keep the default `require = 1`.
+
+The settings screen marks a range whose minimum is above its maximum (islets, sky heights) in red
+and disables Done, instead of letting `sanitize()` change it silently. Every option also needs a
+`pt_br` translation.
+
 Global config: `config/brand_new_world.json`; world copy: `<world>/brand_new_world.json`. Missing
 fields take their defaults, except `coastShape`, which reads 0 in world files (Legacy Islands worlds
 from before natural coasts). Every option needs a `brand_new_world.config.<key>` label and `.tooltip`.
@@ -111,9 +127,17 @@ Checks used for 1.0.0:
 - Equivalence: final density of whole chunks and all six biome parameters over a 2,048 block square
   equal Legacy Islands 1.6.0 + Sky Archipelago 1.1.0 exactly (classes of both loaded side by side,
   built with reflection), and likewise for ocean only, sky only and both off (vanilla).
+- The same comparison also samples every biome parameter point by point at every quart (the path
+  the biome sampler uses and the column caches speed up).
 - Sky island quality, with defaults and extreme sky settings: ground unchanged outside and below
   the sky islands, island tops within range, clearance kept, no caves, biomes on islands always
   from the island world (no ground biome at the edges), point and volume sampling agree.
+
+- Performance: a benchmark that runs the generation work of real chunks through the hooks
+  (biomes at every quart, final density over the chunk, surface level per column) and JFR
+  profiles (`jdk.ExecutionSample`), in one thread and in eight.
+- Spawn: with sky islands over vanilla ground, about 2 percent of worlds had a sky island over the
+  spawn column found by `NoiseSpawnFinder`; the spawn search area always has open columns.
 
 Run checks with `nice -n 10` and `-XX:ActiveProcessorCount=<half the cores>`, and build with
 `--max-workers=<half the cores>`. Nothing has been tested in game yet, including the settings screen.

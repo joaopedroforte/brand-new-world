@@ -22,7 +22,7 @@ public abstract class WorldCreationUiStateMixin {
 	@Shadow
 	public abstract WorldCreationUiState.WorldTypeEntry getWorldType();
 
-	@Inject(method = "getPresetEditor", at = @At("RETURN"), cancellable = true)
+	@Inject(method = "getPresetEditor", at = @At("RETURN"), cancellable = true, require = 0)
 	private void brandNewWorld$presetEditor(CallbackInfoReturnable<PresetEditor> cir) {
 		if (cir.getReturnValue() != null) {
 			return;

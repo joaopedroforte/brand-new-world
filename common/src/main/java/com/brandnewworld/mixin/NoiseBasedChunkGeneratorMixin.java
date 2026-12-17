@@ -14,10 +14,11 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
  * Keeps carvers (the old cave and canyon carvers) out of the sky islands, so islands never get caves.
+ * Optional: when another mod replaces this method the hook is skipped instead of crashing the game.
  */
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin {
-	@ModifyVariable(method = "applyCarvingMask", at = @At("HEAD"), argsOnly = true)
+	@ModifyVariable(method = "applyCarvingMask", at = @At("HEAD"), argsOnly = true, require = 0)
 	private CarvingMask.Filter brandNewWorld$protectIslands(
 		CarvingMask.Filter filter,
 		@Local(argsOnly = true) ChunkAccess chunk,

@@ -9,7 +9,7 @@ Brand New World turns the overworld into an endless ocean scattered with indepen
 - **An ocean world.** The ground becomes a sea of separate islands, scattered at random. Most islands are compact; others stretch into longer or bent shapes. Islands never touch each other, and the next one is usually a short trip across open water.
 - **Every island is unique.** Biomes are rolled independently for each island, so neighbouring islands can look and feel completely different.
 - **One continuous sea.** The ocean between the islands flows naturally from one region to the next, with no visible borders.
-- **A fair start.** Players always begin on land, on the island at the centre of the world.
+- **A fair start.** Players always begin on land, on the island at the centre of the world, never stranded on top of a sky island.
 
 ### Sky islands
 
@@ -26,7 +26,8 @@ Brand New World turns the overworld into an endless ocean scattered with indepen
 - **Every new world.** All newly created worlds get islands, whatever world type is picked, as long as it uses regular terrain (superflat and debug worlds stay as they are). Worlds that already existed before the mod was installed keep generating as before.
 - **Mod friendly.** Biomes and structures added by other mods or datapacks keep working, and so do world types and terrain datapacks that build on the regular overworld terrain.
 - **Server-side.** Only the server, or the host in singleplayer, needs the mod installed. Players joining do not need it.
-- **Lightweight.** No dependencies and no extra libraries. Built to keep world generation fast.
+- **Lightweight.** No dependencies and no extra libraries. Built to keep world generation fast, also on modest servers.
+- **Translated.** The settings screen is available in English and Brazilian Portuguese.
 
 ## Usage
 

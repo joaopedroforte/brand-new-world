@@ -3,7 +3,9 @@ package com.brandnewworld.client;
 import com.brandnewworld.config.WorldSettings;
 import com.brandnewworld.config.BrandNewWorldConfig;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.ObjIntConsumer;
 import java.util.function.Predicate;
@@ -88,10 +90,19 @@ public class ConfigScreen extends Screen {
 		), List.of())
 	);
 
+	/** Pairs of options where the first must not be larger than the second (key of the smaller, key of the larger). */
+	private static final List<String[]> RANGES = List.of(
+		new String[] {"islet_min_chunks", "islet_max_chunks"},
+		new String[] {"sky_min_height", "sky_max_height"}
+	);
+
 	private final Screen parent;
 	/** Values being edited. Only written to the config file when "Done" is pressed. */
 	private WorldSettings working;
 	private final List<EditBox> invalidFields = new ArrayList<>();
+	/** Number fields by option key, to check the ranges between two options. */
+	private final Map<String, EditBox> fields = new HashMap<>();
+	private final Map<String, IntOption> options = new HashMap<>();
 	private HeaderAndFooterLayout layout;
 	private ScrollableLayout scrollArea;
 	private Button doneButton;
@@ -105,6 +116,8 @@ public class ConfigScreen extends Screen {
 	@Override
 	protected void init() {
 		this.invalidFields.clear();
+		this.fields.clear();
+		this.options.clear();
 		this.layout = new HeaderAndFooterLayout(this);
 		this.layout.addTitleHeader(this.title, this.font);
 
@@ -132,6 +145,7 @@ public class ConfigScreen extends Screen {
 		footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).width(100).build());
 
 		this.layout.visitWidgets(this::addRenderableWidget);
+		this.updateState();
 		this.repositionElements();
 	}
 
@@ -147,6 +161,8 @@ public class ConfigScreen extends Screen {
 			field.setValue(Integer.toString(option.getter().applyAsInt(this.working)));
 			field.setTooltip(Tooltip.create(Component.translatable("brand_new_world.config." + option.key() + ".tooltip")));
 			field.setResponder(text -> this.onFieldChanged(field, option, text));
+			this.fields.put(option.key(), field);
+			this.options.put(option.key(), option);
 			rows.addChild(field);
 		}
 		for (BoolOption option : section.toggles()) {
@@ -173,14 +189,30 @@ public class ConfigScreen extends Screen {
 			valid = false;
 		}
 
-		field.setTextColor(valid ? NORMAL_COLOR : ERROR_COLOR);
 		if (valid) {
 			this.invalidFields.remove(field);
 		} else if (!this.invalidFields.contains(field)) {
 			this.invalidFields.add(field);
 		}
+		this.updateState();
+	}
+
+	/** Colours every field and enables "Done" only when all numbers and ranges are valid. */
+	private void updateState() {
+		List<EditBox> badRanges = new ArrayList<>();
+		for (String[] range : RANGES) {
+			IntOption low = this.options.get(range[0]);
+			IntOption high = this.options.get(range[1]);
+			if (low != null && high != null && low.getter().applyAsInt(this.working) > high.getter().applyAsInt(this.working)) {
+				badRanges.add(this.fields.get(range[0]));
+				badRanges.add(this.fields.get(range[1]));
+			}
+		}
+		for (EditBox box : this.fields.values()) {
+			box.setTextColor(this.invalidFields.contains(box) || badRanges.contains(box) ? ERROR_COLOR : NORMAL_COLOR);
+		}
 		if (this.doneButton != null) {
-			this.doneButton.active = this.invalidFields.isEmpty();
+			this.doneButton.active = this.invalidFields.isEmpty() && badRanges.isEmpty();
 		}
 	}
 
