@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.brandnewworld.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CarvingMaskAccessor",
+    "ChunkMapMixin",
+    "NoiseBasedChunkGeneratorMixin",
+    "PlayerRespawnLogicMixin",
+    "RandomStateMixin"
+  ],
+  "client": [
+    "client.WorldCreationUiStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

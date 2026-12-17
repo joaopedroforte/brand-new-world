@@ -44,8 +44,7 @@ Install the mod on the server before the world is generated. Settings for new wo
 The settings screen is available from:
 
 - the **Customize** button on the world creation screen,
-- **Mod Menu** on Fabric (optional, not required to run the mod),
-- the **Mods** list on NeoForge.
+- the **Mods** list.
 
 The settings are grouped into:
 
@@ -55,31 +54,27 @@ The settings are grouped into:
 
 A world remembers the settings it was created with, in `brand_new_world.json` inside the world folder, so changing them later only affects new worlds.
 
-### Coming from Legacy Islands or Sky Archipelago
+### Legacy Islands and Sky Archipelago
 
-Brand New World replaces both mods; remove them before installing it. With the default settings it generates exactly the same terrain as the two mods together, so worlds keep generating without seams:
-
-- Worlds created with Legacy Islands keep their ocean island settings and also get sky islands, as they did when Sky Archipelago was installed. To keep the sky empty in such a world, set `skyIslands` to `false` in its `brand_new_world.json` before loading it.
-- Other worlds that were already generated keep generating without islands. Sky Archipelago left no file in the world folder, so a world made with Sky Archipelago alone needs one to keep its sky islands: put a `brand_new_world.json` containing `{"seaIslands": false}` in the world folder before loading it.
+Brand New World replaces both mods; remove them before installing it. Worlds that were already generated without Brand New World keep generating without islands.
 
 ## Supported versions
 
 | Loader   | Minecraft |
 |----------|-----------|
-| Fabric   | 26.3      |
-| NeoForge | 26.3      |
+| NeoForge | 1.21.1    |
 
-The Fabric version does not need Fabric API.
+This is the backport for NeoForge on Minecraft 1.21.1, kept on the `1.21.1` branch. The Fabric and NeoForge versions for Minecraft 26.3 are on the `main` branch.
 
 ## Building
 
-Requires Java 25.
+Requires Java 21.
 
 ```
 ./gradlew build
 ```
 
-The finished jars are placed in `fabric/build/libs` and `neoforge/build/libs`.
+The finished jar is placed in `build/libs`.
 
 ## Development
 
