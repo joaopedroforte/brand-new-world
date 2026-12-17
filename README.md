@@ -7,8 +7,6 @@ Brand New World turns the overworld into an endless ocean scattered with indepen
 ### Ocean islands
 
 - **An ocean world.** The ground becomes a sea of separate islands, scattered at random. Most islands are compact; others stretch into longer or bent shapes. Islands never touch each other, and the next one is usually a short trip across open water.
-- **Natural coastlines.** Islands have irregular outlines with rounded corners, headlands, coves and small rocks, instead of straight edges.
-- **Islets.** Small islets are scattered through the open sea between the main islands.
 - **Every island is unique.** Biomes are rolled independently for each island, so neighbouring islands can look and feel completely different.
 - **One continuous sea.** The ocean between the islands flows naturally from one region to the next, with no visible borders.
 - **A fair start.** Players always begin on land, on the island at the centre of the world.
@@ -18,8 +16,7 @@ Brand New World turns the overworld into an endless ocean scattered with indepen
 - **Islands in layers.** Floating islands hang at many different heights in the upper sky, never all on one level. Large islands are often surrounded by a few smaller ones.
 - **Vanilla terrain in the sky.** The top of every island is real vanilla terrain, with its hills, trees, grass, sand or snow.
 - **Biomes of their own.** Each island takes its biomes from its own piece of the world, so it can look completely different from its neighbours and from the ground below. Larger islands can hold several biomes, with natural borders between them.
-- **Natural shapes.** Irregular outlines, rounded edges and a rocky underside that tapers down into hanging rocks.
-- **Solid islands.** Sky islands have no caves, and always keep clear of the ground below, ocean islands included.
+
 
 ### Everywhere
 
