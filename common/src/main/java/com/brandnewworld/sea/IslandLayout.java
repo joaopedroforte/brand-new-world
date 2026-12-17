@@ -1,5 +1,6 @@
 package com.brandnewworld.sea;
 
+import com.brandnewworld.SpotCache;
 import com.brandnewworld.config.WorldSettings;
 import java.util.Arrays;
 import java.util.Map;
@@ -99,6 +100,9 @@ public final class IslandLayout {
 	private final SimplexNoise coastNoise;
 
 	private final Map<Long, Region> regions = new ConcurrentHashMap<>();
+	/** Last columns looked up on each thread. */
+	private final SpotCache<Spot> spots = new SpotCache<>();
+	private final SpotCache.Lookup<Spot> computeSpot = this::computeSpotAt;
 	/** The region looked up last. Neighbouring positions almost always ask for the same one. */
 	private volatile Region lastRegion;
 
@@ -172,6 +176,10 @@ public final class IslandLayout {
 
 	/** Finds the island closest to a position and the distance to its coast. */
 	public Spot spotAt(int blockX, int blockZ) {
+		return spots.get(blockX, blockZ, computeSpot);
+	}
+
+	private Spot computeSpotAt(int blockX, int blockZ) {
 		// The whole layout is read at a warped position, which bends the straight cell borders.
 		double x = blockX + warpOffset(blockX, blockZ, 0.0);
 		double z = blockZ + warpOffset(blockX, blockZ, 5000.0);

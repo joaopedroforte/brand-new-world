@@ -1,5 +1,6 @@
 package com.brandnewworld.sky;
 
+import com.brandnewworld.SpotCache;
 import com.brandnewworld.config.WorldSettings;
 import java.util.ArrayList;
 import java.util.List;
@@ -107,6 +108,11 @@ public final class SkyLayout {
 	private final SimplexNoise undersideNoise;
 
 	private final Map<Long, SkyIsland[]> cells = new ConcurrentHashMap<>();
+	/** Last columns looked up on each thread. */
+	private final SpotCache<Spot> spots = new SpotCache<>();
+	private final SpotCache<Spot> biomeSpots = new SpotCache<>();
+	private final SpotCache.Lookup<Spot> computeSpot = this::computeSpotAt;
+	private final SpotCache.Lookup<Spot> computeBiomeSpot = (x, z) -> computeSpotNear(x, z, BIOME_MARGIN);
 
 	SkyLayout(long seed, WorldSettings settings, Function<DensityFunction, DensitySampler> samplers, DensityFunction groundTerrain, DensityFunction islandTerrain) {
 		this.seed = seed;
@@ -141,6 +147,10 @@ public final class SkyLayout {
 
 	/** The island covering a column, or null when the column is open sky. */
 	public @Nullable Spot spotAt(int x, int z) {
+		return spots.get(x, z, computeSpot);
+	}
+
+	private @Nullable Spot computeSpotAt(int x, int z) {
 		for (SkyIsland island : cell(Math.floorDiv(x, cellSize), Math.floorDiv(z, cellSize))) {
 			double mask = mask(island, x, z);
 			if (mask > 0.0) {
@@ -155,6 +165,10 @@ public final class SkyLayout {
 	 * because they are sampled every 4 blocks, so the edge of an island never takes the biome below.
 	 */
 	public @Nullable Spot spotNear(int x, int z, int margin) {
+		return margin == BIOME_MARGIN ? biomeSpots.get(x, z, computeBiomeSpot) : computeSpotNear(x, z, margin);
+	}
+
+	private @Nullable Spot computeSpotNear(int x, int z, int margin) {
 		for (SkyIsland island : cell(Math.floorDiv(x, cellSize), Math.floorDiv(z, cellSize))) {
 			double mask = mask(island, x, z);
 			if (mask > 0.0) {
